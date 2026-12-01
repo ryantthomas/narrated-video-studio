@@ -52,7 +52,7 @@ Highest-quality YouTube training on Kimball dimensional modeling.
 - **Motion feel (user):** slow and flowing, like breath and wind. Never jittery or snappy.
 
 ## Knowledge system (user 2026-11-12: "keep all of this logged … for this series and future ones")
-- Layers: code gates (strongest) → `01-plan/RUNBOOK.md` (lessons + why) → skills in `skills/` (step-by-step playbooks, linked into `~/.claude/skills`) → `CLAUDE.md` (auto-loaded pointer). Git (`main`; leak-gated, publishable, not pushed yet) records every change.
+- Layers: code gates (strongest) → `01-plan/RUNBOOK.md` (lessons + why) → skills in `skills/` (step-by-step playbooks, linked into `~/.claude/skills`) → `CLAUDE.md` (auto-loaded pointer). Git (`main`; leak-gated, public at github.com/ryantthomas/dimensional-modeling-video) records every change.
 - Generic pipeline skills (recorder, voice chain, IDE recorder, draft/audit) are written to be reused by future series.
 
 ## SQL (user 2026-11-12: "all SQL should be standard … avoid stuff that's not best practice")

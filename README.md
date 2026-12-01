@@ -1,4 +1,4 @@
-# Narrated Video Kit
+# Narrated Video Studio
 
 A pipeline for making code-tutorial videos where **you narrate** and the computer does the rest. It records your voice line by line, types code into a real IDE in sync with your narration, animates the explanations, renders the video, and checks the result before you see it.
 

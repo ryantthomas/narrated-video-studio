@@ -1,0 +1,115 @@
+{
+ "workbench.colorTheme": "Light Modern",
+ "workbench.startupEditor": "none",
+ "workbench.activityBar.location": "hidden",
+ "workbench.statusBar.visible": false,
+ "workbench.layoutControl.enabled": false,
+ "workbench.tips.enabled": false,
+ "workbench.editor.showTabs": "multiple",
+ "window.commandCenter": false,
+ "window.menuBarVisibility": "hidden",
+ "breadcrumbs.enabled": false,
+ "security.workspace.trust.enabled": false,
+ "telemetry.telemetryLevel": "off",
+ "update.mode": "none",
+ "extensions.ignoreRecommendations": true,
+ "editor.fontFamily": "JetBrains Mono",
+ "editor.fontSize": 24,
+ "editor.lineHeight": 38,
+ "editor.minimap.enabled": false,
+ "editor.renderLineHighlight": "none",
+ "editor.guides.indentation": false,
+ "editor.glyphMargin": false,
+ "editor.folding": false,
+ "editor.scrollBeyondLastLine": false,
+ "editor.overviewRulerBorder": false,
+ "editor.hideCursorInOverviewRuler": true,
+ "editor.quickSuggestions": {
+  "other": false,
+  "comments": false,
+  "strings": false
+ },
+ "editor.suggestOnTriggerCharacters": false,
+ "editor.acceptSuggestionOnEnter": "off",
+ "editor.parameterHints.enabled": false,
+ "editor.hover.enabled": "off",
+ "editor.autoClosingBrackets": "never",
+ "editor.autoClosingQuotes": "never",
+ "editor.autoIndent": "none",
+ "editor.formatOnType": false,
+ "editor.lightbulb.enabled": "off",
+ "editor.occurrencesHighlight": "off",
+ "editor.selectionHighlight": false,
+ "editor.cursorBlinking": "solid",
+ "workbench.colorCustomizations": {
+  "editor.background": "#FFFDF8",
+  "editor.foreground": "#1E2230",
+  "editorLineNumber.foreground": "#B9B2A3",
+  "editorLineNumber.activeForeground": "#5D6272",
+  "editorCursor.foreground": "#1E2230",
+  "editorGroupHeader.tabsBackground": "#F5EFE3",
+  "tab.activeBackground": "#FFFDF8",
+  "tab.inactiveBackground": "#F5EFE3",
+  "tab.activeForeground": "#1E2230",
+  "tab.inactiveForeground": "#5D6272",
+  "tab.border": "#E8DFCC",
+  "tab.activeBorderTop": "#B86E00",
+  "titleBar.activeBackground": "#F5EFE3",
+  "titleBar.activeForeground": "#1E2230",
+  "titleBar.border": "#E8DFCC",
+  "sideBar.background": "#F5EFE3",
+  "panel.background": "#FFFDF8",
+  "panel.border": "#1E2230",
+  "panelTitle.activeForeground": "#1E2230",
+  "panelTitle.activeBorder": "#B86E00",
+  "focusBorder": "#00000000",
+  "widget.shadow": "#00000000"
+ },
+ "editor.tokenColorCustomizations": {
+  "textMateRules": [
+   {
+    "scope": "keyword",
+    "settings": {
+     "foreground": "#0072B2",
+     "fontStyle": "bold"
+    }
+   },
+   {
+    "scope": [
+     "string",
+     "string.quoted"
+    ],
+    "settings": {
+     "foreground": "#007A5A"
+    }
+   },
+   {
+    "scope": "constant.numeric",
+    "settings": {
+     "foreground": "#9E5E00"
+    }
+   },
+   {
+    "scope": "comment",
+    "settings": {
+     "foreground": "#5D6272",
+     "fontStyle": "italic"
+    }
+   },
+   {
+    "scope": [
+     "support.function",
+     "entity.name.function"
+    ],
+    "settings": {
+     "foreground": "#A8457E"
+    }
+   }
+  ]
+ },
+ "chat.disableAIFeatures": true,
+ "workbench.secondarySideBar.defaultVisibility": "hidden",
+ "workbench.sideBar.location": "left",
+ "explorer.openEditors.visible": 0,
+ "workbench.view.alwaysShowHeaderActions": false
+}

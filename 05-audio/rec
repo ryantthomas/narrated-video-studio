@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Open the narration session in its own window: 05-audio/rec <chunk> [line | 5,7,12 | all]  (default: only lines without a take)
+D=$(dirname "$(readlink -f "$0")")
+CMD="python3 '$D/rec_session.py' $1 $2; echo; read -p 'Press Enter to close this window…'"
+if command -v ptyxis >/dev/null; then ptyxis --new-window -- bash -c "$CMD" >/dev/null 2>&1 &
+elif command -v gnome-terminal >/dev/null; then gnome-terminal -- bash -c "$CMD" &
+else bash -c "$CMD"; fi

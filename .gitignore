@@ -1,0 +1,70 @@
+# Git holds the framework: code, scripts, plans, skills, config.
+# Ignored = inputs and outputs of specific runs (rebuild with the commands in 01-plan/RUNBOOK.md).
+
+# --- environments ---
+.venv/
+.venv-audio/
+node_modules/
+__pycache__/
+
+# --- private inputs ---
+# Kimball / DecisionWorks reference text: never published
+sources/
+# your mic's device name
+05-audio/mic.local
+# your keyboard samples (05-audio/rec_keys)
+05-audio/sfx/keys/
+05-audio/sfx/keys_raw/
+# raw narration sessions
+05-audio/takes/
+# narration takes per line
+05-audio/shots/*/
+# recorder beeps (synthetic, needed)
+!05-audio/shots/_beeps/
+# voice A/B tests
+05-audio/ab*/
+05-audio/temp-voice/*/
+05-audio/temp-voice/*.wav
+05-audio/temp-voice/timeline.json
+# generated reading sheets
+05-audio/reading/
+
+# --- outputs ---
+*.mp4
+*.m4a
+*.webm
+# audio: only the synthetic beeps + synthetic keys are tracked
+*.wav
+!05-audio/shots/_beeps/*.wav
+!05-audio/sfx/keys_synth/*.wav
+*.duckdb
+*.save
+*.part.mp4
+# 03-demo/run.py
+03-demo/evidence.json
+03-demo/asserts.passed
+# 05-audio/build_chunk_audio.py
+04-visuals/remotion/src/data/*-timeline.json
+# 04-visuals/ide/sync_chunk.sh
+04-visuals/remotion/src/data/*-marks.json
+# 03-demo/export_<c>_rows.py
+04-visuals/remotion/src/data/*-rows.json
+04-visuals/remotion/src/data/timeline.json
+04-visuals/remotion/public/*/
+!04-visuals/remotion/public/fonts/
+04-visuals/remotion/out/
+04-visuals/remotion-draft/
+04-visuals/ide/out/
+04-visuals/ide/extensions/
+04-visuals/ide/user-data/*
+!04-visuals/ide/user-data/User/
+04-visuals/ide/user-data/User/*
+!04-visuals/ide/user-data/User/settings.json
+!04-visuals/ide/user-data/User/keybindings.json
+04-visuals/motion-tests/
+04-visuals/style-frames/*.png
+04-visuals/tapes/*.png
+06-edit/chunks/
+06-edit/previews/
+06-edit/.segments/
+06-edit/.render*.lock

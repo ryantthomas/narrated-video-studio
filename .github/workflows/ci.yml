@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    env:
+      USER: ci-gate        # leak gate checks the username; avoid matching the runner's
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python3 -I tools/leak_gate.py
+      - run: python3 -I tools/lessons_check.py
+      - run: python3 -m compileall -q 02-script 03-demo 04-visuals/ide 05-audio 06-edit tools
+      - run: pip install duckdb==2.0.0
+      - run: python3 -I 03-demo/run.py   # proofs + standard-SQL gate

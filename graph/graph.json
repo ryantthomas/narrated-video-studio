@@ -1,0 +1,1102 @@
+{
+ "_doc": "Concept ids = Kimball technique slugs (sources/pages). ep = series episode (1 = core video). seg = core-video segment order. needs = prerequisites (judgment from source text; red-team reviews). depth: teach | mention. plain = required simple description (core). analogy = optional, must have breaks. Claims: our wording; src = Kimball slug(s) or URL; test = assert name in 03-demo/asserts.sql; modern=true marks a labeled deviation/modern practice.",
+ "episodes": {
+  "1": "Core: the 4-step process and everyday techniques",
+  "2": "Slowly changing dimensions, all types",
+  "3": "Fact table patterns in depth",
+  "4": "Integration at scale: bus architecture, aggregates, conformance",
+  "5": "Hierarchies and bridge tables",
+  "6": "Advanced dimensions and special-purpose schemas"
+ },
+ "concepts": {
+  "star-schema-olap-cube": {
+   "ep": 1,
+   "plain": "A table of numbers about events in the middle, surrounded by tables of descriptions you slice those numbers by.",
+   "seg": 1,
+   "depth": "teach",
+   "needs": [],
+   "analogy": "Fact table = the register tape (one line per beep). Dimensions = the catalog cards that explain who, what, where and when each beep was.",
+   "breaks": "Catalog cards are static; dimension rows can version over time (SCD), and facts can be snapshots rather than beeps."
+  },
+  "business-requirements-data-realities": {
+   "ep": 1,
+   "plain": "Before designing, learn what the business needs to decide and what the source data can actually support.",
+   "seg": 2,
+   "depth": "mention",
+   "needs": []
+  },
+  "collaborative-modeling-workshop": {
+   "ep": 1,
+   "plain": "Design the model with the business experts in the room, not alone.",
+   "seg": 2,
+   "depth": "mention",
+   "needs": []
+  },
+  "four-4-step-design-process": {
+   "ep": 1,
+   "plain": "Four decisions, in order: what activity are we measuring, what does one row mean, what describes it, and what numbers does it produce.",
+   "seg": 2,
+   "depth": "teach",
+   "needs": [
+    "star-schema-olap-cube",
+    "business-requirements-data-realities",
+    "collaborative-modeling-workshop"
+   ],
+   "analogy": "Like writing a function signature before the body: what process (the function), what one row means (the return type), then the inputs (dimensions) and outputs (facts).",
+   "breaks": "Code signatures are cheap to change; a grain change means restating the whole table."
+  },
+  "business-process": {
+   "ep": 1,
+   "plain": "Pick one real activity the business does, like taking an order, and model that.",
+   "seg": 3,
+   "depth": "teach",
+   "needs": [
+    "four-4-step-design-process"
+   ],
+   "analogy": "Model verbs, not nouns: 'take an order', 'ship a box', not 'the customers table'.",
+   "breaks": "Snapshots (e.g. month-end balances) are processes too, even though no one 'does' them."
+  },
+  "grain": {
+   "ep": 1,
+   "plain": "Say in one sentence exactly what one row in the table is, before deciding anything else.",
+   "seg": 4,
+   "depth": "teach",
+   "needs": [
+    "business-process"
+   ],
+   "analogy": "Map zoom level. Store the most zoomed-in level (atomic) and you can always zoom out; store only the zoomed-out view and street detail is gone for good.",
+   "breaks": "Maps redraw losslessly at any zoom; with data, zooming out is a one-way, lossy operation. That asymmetry is the whole point."
+  },
+  "dimensions-for-context": {
+   "ep": 1,
+   "plain": "Dimensions are the descriptive details around an event: who, what, where, when, why and how.",
+   "seg": 5,
+   "depth": "teach",
+   "needs": [
+    "grain"
+   ],
+   "analogy": "The journalist's questions: who, what, where, when, why, how.",
+   "breaks": "Not every fact has all six. 'Why' (promotion, reason code) is often missing or multivalued."
+  },
+  "dimension-table-structure": {
+   "ep": 1,
+   "plain": "A dimension table has one row per thing (a customer, a product), one key, and lots of readable description columns.",
+   "seg": 5,
+   "depth": "teach",
+   "needs": [
+    "dimensions-for-context",
+    "star-schema-olap-cube"
+   ],
+   "analogy": "Report labels live here: every GROUP BY and WHERE in a dashboard ends up pointing at a dimension column.",
+   "breaks": "Facts can be filtered too (e.g. orders over $100), but those are usually value bands, not labels."
+  },
+  "denormalized-flattened-dimension": {
+   "ep": 1,
+   "plain": "Put the whole hierarchy (product, brand, category) as columns in one table instead of splitting it into linked tables.",
+   "seg": 6,
+   "depth": "teach",
+   "needs": [
+    "dimension-table-structure"
+   ],
+   "analogy": "Write the full address on the envelope instead of a code the mail carrier has to look up in three other books.",
+   "breaks": "Repetition has a real cost when the hierarchy changes often; that is what SCD and mini-dimensions handle."
+  },
+  "snowflake-dimension": {
+   "ep": 1,
+   "plain": "A snowflake splits a dimension into several linked tables. Same information, harder to use, so avoid it.",
+   "seg": 6,
+   "depth": "mention",
+   "needs": [
+    "denormalized-flattened-dimension"
+   ]
+  },
+  "natural-durable-supernatural-key": {
+   "ep": 1,
+   "plain": "The source system's ID can change or collide, so the warehouse keeps its own permanent ID for each real-world thing.",
+   "seg": 7,
+   "depth": "teach",
+   "needs": [
+    "dimension-table-structure"
+   ],
+   "analogy": "Natural key = the badge number HR gives an employee (it can be reissued). Durable key = the warehouse's lifetime ID for that person, which never changes.",
+   "breaks": "Some natural keys really are stable. You still don't control them, which is why you don't depend on them."
+  },
+  "dimension-surrogate-key": {
+   "ep": 1,
+   "plain": "Each dimension row gets its own meaningless number as its key, assigned by the warehouse.",
+   "seg": 7,
+   "depth": "teach",
+   "needs": [
+    "natural-durable-supernatural-key"
+   ],
+   "analogy": "Like a git commit hash for a version of a customer: one durable customer, many surrogate keys over time, each pointing at one version.",
+   "breaks": "Kimball surrogates are sequential integers with no meaning, not content hashes (see modern deviation m02)."
+  },
+  "calendar-date-dimension": {
+   "ep": 1,
+   "plain": "A table with one row per day and everything about that day: weekday, fiscal month, holiday.",
+   "seg": 8,
+   "depth": "teach",
+   "needs": [
+    "dimension-surrogate-key"
+   ],
+   "analogy": "A printed wall calendar with every holiday and fiscal week already filled in. You look Easter up, you don't compute it.",
+   "breaks": "Time of day does not belong in it; that is a separate time-of-day dimension or a timestamp column."
+  },
+  "role-playing-dimension": {
+   "ep": 1,
+   "plain": "Reuse one dimension for several roles in the same fact table, like order date and ship date.",
+   "seg": 8,
+   "depth": "teach",
+   "needs": [
+    "calendar-date-dimension",
+    "star-schema-olap-cube"
+   ],
+   "analogy": "One actor, several roles: the same date table cast as Order Date, Ship Date and Delivery Date.",
+   "breaks": "In SQL each role needs its own view with uniquely named columns, otherwise 'month' is ambiguous."
+  },
+  "flag-indicator-attribute": {
+   "ep": 1,
+   "plain": "Write flags as words a person understands, not Y/N or codes.",
+   "seg": 9,
+   "depth": "mention",
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "junk-dimension": {
+   "ep": 1,
+   "plain": "Bundle the leftover small yes/no flags into one table instead of many tiny ones.",
+   "seg": 9,
+   "depth": "teach",
+   "needs": [
+    "dimension-table-structure",
+    "flag-indicator-attribute"
+   ],
+   "analogy": "The kitchen junk drawer: one drawer for the small odds and ends instead of ten tiny drawers.",
+   "breaks": "Unlike a real junk drawer it is curated: one row per combination that actually occurs, with readable labels."
+  },
+  "facts-for-measurement": {
+   "ep": 1,
+   "plain": "Facts are the numbers an event produces, like quantity and price.",
+   "seg": 10,
+   "depth": "teach",
+   "needs": [
+    "grain"
+   ],
+   "analogy": "The numbers on the receipt line: quantity, price, discount. The store manager's salary isn't on your receipt.",
+   "breaks": "Some facts are counts of events with no number at all (factless)."
+  },
+  "fact-table-structure": {
+   "ep": 1,
+   "plain": "A fact table row is keys pointing at the descriptions, plus the numbers.",
+   "seg": 10,
+   "depth": "teach",
+   "needs": [
+    "facts-for-measurement",
+    "dimension-table-structure"
+   ],
+   "analogy": "A row of foreign keys (pointers to context) plus a row of numbers.",
+   "breaks": "It can also carry degenerate keys and raw timestamps that point at no dimension."
+  },
+  "degenerate-dimension": {
+   "ep": 1,
+   "plain": "An ID like an order number that sits in the fact table with no table of its own.",
+   "seg": 10,
+   "depth": "teach",
+   "needs": [
+    "fact-table-structure"
+   ],
+   "analogy": "The order number printed on every receipt line: it groups the lines, but there is nothing else to look up about it.",
+   "breaks": "If the order later gains attributes of its own (status, channel), it may deserve a real dimension."
+  },
+  "additive-semi-additive-non-additive-fact": {
+   "ep": 1,
+   "plain": "Some numbers can be added up any way (sales), some can't be added across time (balances), and some can't be added at all (percentages).",
+   "seg": 11,
+   "depth": "teach",
+   "needs": [
+    "fact-table-structure"
+   ],
+   "analogy": "Deposits add up across days; your Monday balance plus your Tuesday balance means nothing. Averages of averages lie.",
+   "breaks": "Semi-additive facts are still summable across non-time dimensions (total balance across accounts on one day)."
+  },
+  "fact-table-null": {
+   "ep": 1,
+   "plain": "A blank number is fine. A blank link to a dimension is not, so point it at an 'Unknown' row.",
+   "seg": 12,
+   "depth": "teach",
+   "needs": [
+    "fact-table-structure",
+    "dimension-surrogate-key"
+   ],
+   "analogy": "Put an 'Unknown' seat label on the seating chart instead of an empty seat, so nobody is quietly dropped from the guest count.",
+   "breaks": "A NULL measure is fine. Only NULL foreign keys are the problem."
+  },
+  "null-dimension-attribute": {
+   "ep": 1,
+   "plain": "Show 'Unknown' or 'Not applicable' instead of a blank.",
+   "seg": 12,
+   "depth": "mention",
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "transaction-fact-table": {
+   "ep": 1,
+   "plain": "One row every time something happens.",
+   "seg": 13,
+   "depth": "teach",
+   "needs": [
+    "fact-table-structure"
+   ],
+   "analogy": "Every card swipe.",
+   "breaks": "No row means nothing happened, which is fine for sales and bad for 'show every account'."
+  },
+  "periodic-snapshot-fact-table": {
+   "ep": 1,
+   "plain": "One row per thing per time period, whether or not anything happened.",
+   "seg": 13,
+   "depth": "teach",
+   "needs": [
+    "transaction-fact-table",
+    "additive-semi-additive-non-additive-fact"
+   ],
+   "analogy": "The monthly bank statement: one row per account per month, even in a quiet month.",
+   "breaks": "Snapshot facts like balances are semi-additive: don't sum them across months."
+  },
+  "accumulating-snapshot-fact-table": {
+   "ep": 1,
+   "plain": "One row per item moving through a process, updated as it reaches each step.",
+   "seg": 13,
+   "depth": "teach",
+   "needs": [
+    "transaction-fact-table",
+    "role-playing-dimension"
+   ],
+   "analogy": "A package-tracking page: one row per shipment that gets filled in as it hits each milestone.",
+   "breaks": "It is the only fact type whose rows get UPDATEd, which matters for incremental dbt models."
+  },
+  "factless-fact-table": {
+   "ep": 1,
+   "plain": "A table that records that something happened, with no numbers attached.",
+   "seg": 13,
+   "depth": "teach",
+   "needs": [
+    "transaction-fact-table"
+   ],
+   "analogy": "An attendance sheet: the event (who showed up) is the fact.",
+   "breaks": "To find what didn't happen you also need a coverage table of everything that could have."
+  },
+  "type-0": {
+   "ep": 1,
+   "plain": "This value never changes.",
+   "seg": 14,
+   "depth": "mention",
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "type-1": {
+   "ep": 1,
+   "plain": "Overwrite the old value. History is lost.",
+   "seg": 14,
+   "depth": "teach",
+   "needs": [
+    "dimension-table-structure"
+   ],
+   "analogy": "An eraser: correct the value and the old one is gone, including from every historical report.",
+   "breaks": "Pre-built aggregates silently go stale unless they are recomputed."
+  },
+  "type-2": {
+   "ep": 1,
+   "plain": "Add a new row for the new value and keep the old row, so history stays correct.",
+   "seg": 14,
+   "depth": "teach",
+   "needs": [
+    "type-1",
+    "dimension-surrogate-key",
+    "natural-durable-supernatural-key"
+   ],
+   "analogy": "Version control: each change is a new commit (row + new surrogate key) with valid-from and valid-to, and old facts keep pointing at the version that was true then.",
+   "breaks": "Git versions every byte; Type 2 versions only the attributes you choose, and others on the same row may be Type 1."
+  },
+  "conformed-dimension": {
+   "ep": 1,
+   "plain": "Every team uses the same dimension, with the same names and values, so their numbers can be compared.",
+   "seg": 15,
+   "depth": "teach",
+   "needs": [
+    "dimension-table-structure",
+    "business-process"
+   ],
+   "analogy": "A shared vocabulary (or one standard plug shape): if every fact table means the same thing by 'customer', their reports line up row for row.",
+   "breaks": "Conformance is a governance agreement, not a technical feature. Tools can't enforce what the business hasn't agreed to."
+  },
+  "enterprise-data-warehouse-bus-matrix": {
+   "ep": 1,
+   "plain": "A grid: business activities down the side, shared dimensions across the top, check marks where they connect.",
+   "seg": 15,
+   "depth": "teach",
+   "needs": [
+    "conformed-dimension",
+    "business-process"
+   ],
+   "analogy": "A power strip: business processes plug into shared, standard dimensions.",
+   "breaks": "It is a planning document, not a table you query."
+  },
+  "drilling-across": {
+   "ep": 1,
+   "plain": "To compare two fact tables, total each one separately by the same shared labels, then line the results up.",
+   "seg": 15,
+   "depth": "teach",
+   "needs": [
+    "conformed-dimension"
+   ],
+   "analogy": "Total each receipt separately, then compare the totals side by side.",
+   "breaks": "Only works on conformed attributes; non-conformed labels won't line up."
+  },
+  "multipass-sql": {
+   "ep": 1,
+   "plain": "Never join two fact tables to each other directly: rows multiply and the totals come out wrong.",
+   "seg": 15,
+   "depth": "teach",
+   "needs": [
+    "drilling-across"
+   ],
+   "analogy": "Never staple two receipts together line by line: every line gets matched with every line and the totals multiply.",
+   "breaks": "A join on the full shared grain can work, but that is really a consolidated fact table."
+  },
+  "type-3": {
+   "ep": 2,
+   "needs": [
+    "type-1"
+   ]
+  },
+  "type-4-mini-dimension": {
+   "ep": 2,
+   "needs": [
+    "type-2"
+   ]
+  },
+  "outrigger-dimension": {
+   "ep": 2,
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "type-5": {
+   "ep": 2,
+   "needs": [
+    "type-4-mini-dimension",
+    "type-1",
+    "outrigger-dimension"
+   ]
+  },
+  "type-6": {
+   "ep": 2,
+   "needs": [
+    "type-1",
+    "type-2"
+   ]
+  },
+  "type-7": {
+   "ep": 2,
+   "needs": [
+    "type-1",
+    "type-2",
+    "natural-durable-supernatural-key"
+   ]
+  },
+  "dimension-to-dimension-join": {
+   "ep": 2,
+   "needs": [
+    "outrigger-dimension",
+    "type-2"
+   ]
+  },
+  "late-arriving-dimension": {
+   "ep": 2,
+   "needs": [
+    "type-1",
+    "type-2",
+    "natural-durable-supernatural-key"
+   ]
+  },
+  "late-arriving-fact": {
+   "ep": 2,
+   "needs": [
+    "type-2"
+   ]
+  },
+  "fact-surrogate-key": {
+   "ep": 3,
+   "needs": [
+    "fact-table-structure",
+    "dimension-surrogate-key"
+   ]
+  },
+  "header-line-fact-table": {
+   "ep": 3,
+   "needs": [
+    "degenerate-dimension",
+    "grain"
+   ]
+  },
+  "allocated-fact": {
+   "ep": 3,
+   "needs": [
+    "header-line-fact-table"
+   ]
+  },
+  "profit-loss-fact-table": {
+   "ep": 3,
+   "needs": [
+    "allocated-fact"
+   ]
+  },
+  "lag-duration-fact": {
+   "ep": 3,
+   "needs": [
+    "accumulating-snapshot-fact-table"
+   ]
+  },
+  "numeric-attribute-fact": {
+   "ep": 3,
+   "needs": [
+    "facts-for-measurement",
+    "dimension-table-structure"
+   ]
+  },
+  "multiple-currencies": {
+   "ep": 3,
+   "needs": [
+    "facts-for-measurement",
+    "dimension-table-structure"
+   ]
+  },
+  "multiple-units-of-measure": {
+   "ep": 3,
+   "needs": [
+    "facts-for-measurement"
+   ]
+  },
+  "year-to-date-fact": {
+   "ep": 3,
+   "needs": [
+    "additive-semi-additive-non-additive-fact"
+   ]
+  },
+  "timespan-fact-table": {
+   "ep": 3,
+   "needs": [
+    "periodic-snapshot-fact-table",
+    "type-2"
+   ]
+  },
+  "realtime-fact-table": {
+   "ep": 3,
+   "needs": [
+    "transaction-fact-table"
+   ]
+  },
+  "measure-type-dimension": {
+   "ep": 3,
+   "needs": [
+    "fact-table-structure"
+   ]
+  },
+  "extensions": {
+   "ep": 4,
+   "needs": [
+    "grain",
+    "fact-table-structure",
+    "dimension-table-structure"
+   ]
+  },
+  "conformed-fact": {
+   "ep": 4,
+   "needs": [
+    "conformed-dimension",
+    "facts-for-measurement"
+   ]
+  },
+  "shrunken-rollup-dimension": {
+   "ep": 4,
+   "needs": [
+    "conformed-dimension"
+   ]
+  },
+  "aggregate-fact-table-cube": {
+   "ep": 4,
+   "needs": [
+    "shrunken-rollup-dimension",
+    "grain"
+   ]
+  },
+  "consolidated-fact-table": {
+   "ep": 4,
+   "needs": [
+    "drilling-across",
+    "grain"
+   ]
+  },
+  "value-chain": {
+   "ep": 4,
+   "needs": [
+    "business-process"
+   ]
+  },
+  "enterprise-data-warehouse-bus-architecture": {
+   "ep": 4,
+   "needs": [
+    "enterprise-data-warehouse-bus-matrix"
+   ]
+  },
+  "opportunity-stakeholder-matrix": {
+   "ep": 4,
+   "needs": [
+    "enterprise-data-warehouse-bus-matrix"
+   ]
+  },
+  "drilling-down": {
+   "ep": 5,
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "multiple-hierarchies": {
+   "ep": 5,
+   "needs": [
+    "denormalized-flattened-dimension"
+   ]
+  },
+  "fixed-depth-hierarchy": {
+   "ep": 5,
+   "needs": [
+    "denormalized-flattened-dimension"
+   ]
+  },
+  "slightly-ragged-variable-depth-hierarchy": {
+   "ep": 5,
+   "needs": [
+    "fixed-depth-hierarchy"
+   ]
+  },
+  "ragged-variable-depth-hierarchy": {
+   "ep": 5,
+   "needs": [
+    "slightly-ragged-variable-depth-hierarchy"
+   ]
+  },
+  "multivalued-dimension-bridge-table": {
+   "ep": 5,
+   "needs": [
+    "dimensions-for-context",
+    "type-2"
+   ]
+  },
+  "centipede-fact-table": {
+   "ep": 5,
+   "needs": [
+    "fixed-depth-hierarchy",
+    "junk-dimension"
+   ]
+  },
+  "aggregated-fact-attribute": {
+   "ep": 6,
+   "needs": [
+    "dimension-table-structure",
+    "facts-for-measurement"
+   ]
+  },
+  "dynamic-value-banding": {
+   "ep": 6,
+   "needs": [
+    "dimension-table-structure",
+    "facts-for-measurement"
+   ]
+  },
+  "behavior-tag-series-attribute": {
+   "ep": 6,
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "behavior-study-group": {
+   "ep": 6,
+   "needs": [
+    "natural-durable-supernatural-key"
+   ]
+  },
+  "text-comment": {
+   "ep": 6,
+   "needs": [
+    "fact-table-structure"
+   ]
+  },
+  "multiple-time-zones": {
+   "ep": 6,
+   "needs": [
+    "role-playing-dimension"
+   ]
+  },
+  "step-dimension": {
+   "ep": 6,
+   "needs": [
+    "transaction-fact-table"
+   ]
+  },
+  "hot-swappable-dimension": {
+   "ep": 6,
+   "needs": [
+    "dimension-table-structure"
+   ]
+  },
+  "abstract-generic-dimension": {
+   "ep": 6,
+   "needs": [
+    "role-playing-dimension"
+   ]
+  },
+  "error-event-schema": {
+   "ep": 6,
+   "needs": [
+    "fact-table-structure"
+   ]
+  },
+  "audit-dimension": {
+   "ep": 6,
+   "needs": [
+    "error-event-schema"
+   ]
+  },
+  "supertype-subtype-heterogeneous": {
+   "ep": 6,
+   "needs": [
+    "fact-table-structure",
+    "dimension-table-structure"
+   ]
+  }
+ },
+ "claims": [
+  {
+   "id": "c01",
+   "concept": "star-schema-olap-cube",
+   "text": "A star schema is fact tables linked to dimension tables through primary/foreign keys.",
+   "src": [
+    "star-schema-olap-cube"
+   ],
+   "test": "star_fk_integrity"
+  },
+  {
+   "id": "c02",
+   "concept": "star-schema-olap-cube",
+   "text": "Hook: the same business question returns the identical answer from the normalized source and from the star, with far fewer joins on the star.",
+   "src": [],
+   "test": "hook_same_answer"
+  },
+  {
+   "id": "c03",
+   "concept": "four-4-step-design-process",
+   "text": "The four decisions, in order: business process, grain, dimensions, facts.",
+   "src": [
+    "four-4-step-design-process"
+   ]
+  },
+  {
+   "id": "c04",
+   "concept": "four-4-step-design-process",
+   "text": "Those decisions weigh business needs against source-data realities, in workshops with business experts, not modeled alone.",
+   "src": [
+    "four-4-step-design-process",
+    "collaborative-modeling-workshop",
+    "business-requirements-data-realities"
+   ]
+  },
+  {
+   "id": "c05",
+   "concept": "business-process",
+   "text": "A business process is an operational activity whose events produce measurements; most fact tables cover one process.",
+   "src": [
+    "business-process"
+   ]
+  },
+  {
+   "id": "c06",
+   "concept": "grain",
+   "text": "The grain states exactly what one fact row represents, and it is declared before choosing dimensions or facts.",
+   "src": [
+    "grain"
+   ]
+  },
+  {
+   "id": "c07",
+   "concept": "grain",
+   "text": "Start at atomic grain: any summary can be rebuilt from atomic rows, but not the other way around.",
+   "src": [
+    "grain"
+   ],
+   "test": "atomic_rebuilds_summary"
+  },
+  {
+   "id": "c08",
+   "concept": "grain",
+   "text": "Never mix grains in one fact table.",
+   "src": [
+    "grain"
+   ],
+   "test": "mixed_grain_double_counts"
+  },
+  {
+   "id": "c09",
+   "concept": "dimensions-for-context",
+   "text": "Dimensions carry the who/what/where/when/why/how context and are what you filter and group by.",
+   "src": [
+    "dimensions-for-context",
+    "dimension-table-structure"
+   ]
+  },
+  {
+   "id": "c10",
+   "concept": "dimensions-for-context",
+   "text": "Where possible, a dimension has a single value for a given fact row.",
+   "src": [
+    "dimensions-for-context"
+   ]
+  },
+  {
+   "id": "c11",
+   "concept": "dimension-table-structure",
+   "text": "Dimension tables are wide and flat, with verbose text descriptions rather than codes.",
+   "src": [
+    "dimension-table-structure",
+    "flag-indicator-attribute"
+   ]
+  },
+  {
+   "id": "c12",
+   "concept": "denormalized-flattened-dimension",
+   "text": "Flatten fixed-depth hierarchies into one dimension row. A snowflake holds exactly the same information but is harder to navigate.",
+   "src": [
+    "denormalized-flattened-dimension",
+    "snowflake-dimension"
+   ],
+   "test": "snowflake_equals_flat"
+  },
+  {
+   "id": "c13",
+   "concept": "dimension-surrogate-key",
+   "text": "Dimension primary keys are warehouse-assigned meaningless integers, because tracking history creates several rows per natural key and source keys may conflict.",
+   "src": [
+    "dimension-surrogate-key"
+   ]
+  },
+  {
+   "id": "c14",
+   "concept": "natural-durable-supernatural-key",
+   "text": "A durable key identifies the member for life; a member can have many surrogate keys over time but one durable key.",
+   "src": [
+    "natural-durable-supernatural-key"
+   ],
+   "test": "durable_key_spans_versions"
+  },
+  {
+   "id": "c15",
+   "concept": "calendar-date-dimension",
+   "text": "The date dimension may use a meaningful YYYYMMDD key, needs an Unknown row, and queries should filter on its attributes, not the smart key.",
+   "src": [
+    "calendar-date-dimension",
+    "dimension-surrogate-key"
+   ]
+  },
+  {
+   "id": "c16",
+   "concept": "calendar-date-dimension",
+   "text": "Holidays and fiscal periods are looked up in the date dimension, not computed in SQL.",
+   "src": [
+    "calendar-date-dimension"
+   ]
+  },
+  {
+   "id": "c17",
+   "concept": "role-playing-dimension",
+   "text": "One date dimension serves several fact date keys through separate views with uniquely named columns.",
+   "src": [
+    "role-playing-dimension"
+   ],
+   "test": "role_playing_views"
+  },
+  {
+   "id": "c18",
+   "concept": "junk-dimension",
+   "text": "A junk dimension combines miscellaneous low-cardinality flags and holds only the combinations that actually occur.",
+   "src": [
+    "junk-dimension"
+   ],
+   "test": "junk_only_observed_combos"
+  },
+  {
+   "id": "c19",
+   "concept": "flag-indicator-attribute",
+   "text": "Store flags as readable text ('Coupon used'), not Y/N.",
+   "src": [
+    "flag-indicator-attribute"
+   ]
+  },
+  {
+   "id": "c20",
+   "concept": "facts-for-measurement",
+   "text": "Facts are the (almost always numeric) measurements of the process event, and only facts true to the grain are allowed.",
+   "src": [
+    "facts-for-measurement"
+   ]
+  },
+  {
+   "id": "c21",
+   "concept": "fact-table-structure",
+   "text": "A fact table holds a foreign key for each dimension plus the measures, and optionally degenerate keys and timestamps.",
+   "src": [
+    "fact-table-structure"
+   ]
+  },
+  {
+   "id": "c22",
+   "concept": "degenerate-dimension",
+   "text": "An order or invoice number lives in the fact table as a degenerate dimension with no dimension table.",
+   "src": [
+    "degenerate-dimension"
+   ]
+  },
+  {
+   "id": "c23",
+   "concept": "additive-semi-additive-non-additive-fact",
+   "text": "Balances are semi-additive: summing them across time gives a meaningless number.",
+   "src": [
+    "additive-semi-additive-non-additive-fact"
+   ],
+   "test": "semi_additive_balance"
+  },
+  {
+   "id": "c24",
+   "concept": "additive-semi-additive-non-additive-fact",
+   "text": "For ratios, store the additive parts and divide after summing (ratio of sums, not average of ratios).",
+   "src": [
+    "additive-semi-additive-non-additive-fact"
+   ],
+   "test": "ratio_of_sums"
+  },
+  {
+   "id": "c25",
+   "concept": "fact-table-null",
+   "text": "NULL measures are fine, but NULL foreign keys are not; point them to a default dimension row for unknown or not-applicable (e.g. Guest checkout).",
+   "src": [
+    "fact-table-null"
+   ],
+   "test": "null_fk_drops_rows"
+  },
+  {
+   "id": "c26",
+   "concept": "null-dimension-attribute",
+   "text": "Replace NULL dimension attributes with descriptive 'Unknown' / 'Not Applicable'.",
+   "src": [
+    "null-dimension-attribute"
+   ]
+  },
+  {
+   "id": "c27",
+   "concept": "transaction-fact-table",
+   "text": "Transaction fact: one row per measurement event; rows exist only when something happens.",
+   "src": [
+    "transaction-fact-table"
+   ]
+  },
+  {
+   "id": "c28",
+   "concept": "periodic-snapshot-fact-table",
+   "text": "Periodic snapshot: one row per period (day/week/month), inserted even when there was no activity.",
+   "src": [
+    "periodic-snapshot-fact-table"
+   ]
+  },
+  {
+   "id": "c29",
+   "concept": "accumulating-snapshot-fact-table",
+   "text": "Accumulating snapshot: one row per pipeline item, a date key per milestone, and rows updated as the item progresses.",
+   "src": [
+    "accumulating-snapshot-fact-table"
+   ],
+   "test": "accumulating_row_updated"
+  },
+  {
+   "id": "c30",
+   "concept": "factless-fact-table",
+   "text": "Factless fact tables record events with no measure; coverage minus activity shows what didn't happen.",
+   "src": [
+    "factless-fact-table"
+   ],
+   "test": "factless_not_happened"
+  },
+  {
+   "id": "c31",
+   "concept": "type-0",
+   "text": "Type 0: the value never changes (e.g. original credit score).",
+   "src": [
+    "type-0"
+   ]
+  },
+  {
+   "id": "c32",
+   "concept": "type-1",
+   "text": "Type 1 overwrites the value, which restates history for every past fact.",
+   "src": [
+    "type-1"
+   ],
+   "test": "type1_restates_history"
+  },
+  {
+   "id": "c33",
+   "concept": "type-2",
+   "text": "Type 2 adds a new row with a new surrogate key plus effective date, expiration date and current flag; past facts keep the old version.",
+   "src": [
+    "type-2"
+   ],
+   "test": "type2_as_was"
+  },
+  {
+   "id": "c34",
+   "concept": "conformed-dimension",
+   "text": "Conformed dimensions share column names and contents across fact tables, which is what makes cross-process reports line up.",
+   "src": [
+    "conformed-dimension"
+   ]
+  },
+  {
+   "id": "c35",
+   "concept": "enterprise-data-warehouse-bus-matrix",
+   "text": "Bus matrix: rows are business processes, columns are dimensions, and you build one row at a time.",
+   "src": [
+    "enterprise-data-warehouse-bus-matrix"
+   ]
+  },
+  {
+   "id": "c36",
+   "concept": "drilling-across",
+   "text": "Drill across: query each fact table separately, then merge the results on conformed attributes.",
+   "src": [
+    "drilling-across",
+    "multipass-sql"
+   ],
+   "test": "drill_across_correct"
+  },
+  {
+   "id": "c37",
+   "concept": "multipass-sql",
+   "text": "Never join two fact tables directly on their foreign keys; the row fan-out returns wrong totals.",
+   "src": [
+    "multipass-sql"
+   ],
+   "test": "fact_to_fact_join_inflates"
+  },
+  {
+   "id": "m01",
+   "concept": "type-2",
+   "modern": true,
+   "text": "dbt snapshots implement Type 2 (dbt_valid_from / dbt_valid_to columns).",
+   "src": [
+    "https://docs.getdbt.com/docs/build/snapshots"
+   ],
+   "verified": "2026-11-11: docs quote \"Snapshots implement type-2 Slowly Changing Dimensions\"; cols dbt_valid_from/dbt_valid_to (valid_to NULL for current by default)"
+  },
+  {
+   "id": "m02",
+   "concept": "dimension-surrogate-key",
+   "modern": true,
+   "text": "DEVIATION: dbt projects commonly use hashed surrogate keys (dbt_utils.generate_surrogate_key) instead of Kimball's sequential integers. Trade-off: deterministic and parallel-friendly, but wider keys and a hash that means something.",
+   "src": [
+    "https://github.com/dbt-labs/dbt-utils#generate_surrogate_key"
+   ],
+   "verified": "2026-11-11: README: \"generate a hashed surrogate key using the fields specified\""
+  },
+  {
+   "id": "r01",
+   "concept": "grain",
+   "text": "Rule 1: load detailed, atomic data, because summaries can't answer the questions nobody predicted.",
+   "src": [
+    "rules:1"
+   ]
+  },
+  {
+   "id": "r02",
+   "concept": "business-process",
+   "text": "Rule 2: structure models around business processes, one atomic fact table per process.",
+   "src": [
+    "rules:2"
+   ]
+  },
+  {
+   "id": "r03",
+   "concept": "calendar-date-dimension",
+   "text": "Rule 3: every fact table gets at least one date key to a day-grain date dimension.",
+   "src": [
+    "rules:3"
+   ]
+  },
+  {
+   "id": "r04",
+   "concept": "grain",
+   "text": "Rule 4: all facts in one fact table share the same grain (transaction, periodic snapshot, or accumulating snapshot).",
+   "src": [
+    "rules:4"
+   ]
+  },
+  {
+   "id": "r05",
+   "concept": "fact-table-null",
+   "text": "Rule 5: many-to-many relationships are resolved in the fact table; its foreign keys are never NULL.",
+   "src": [
+    "rules:5"
+   ]
+  },
+  {
+   "id": "r06",
+   "concept": "denormalized-flattened-dimension",
+   "text": "Rule 6: many-to-one hierarchies are flattened into the dimension, not snowflaked.",
+   "src": [
+    "rules:6"
+   ]
+  },
+  {
+   "id": "r07",
+   "concept": "dimension-table-structure",
+   "text": "Rule 7: report labels and filter values live in dimensions, as readable decodes; avoid NULL attributes.",
+   "src": [
+    "rules:7"
+   ]
+  },
+  {
+   "id": "r08",
+   "concept": "dimension-surrogate-key",
+   "text": "Rule 8: dimensions use meaningless surrogate keys (date excepted); required for tracking history with new rows.",
+   "src": [
+    "rules:8"
+   ]
+  },
+  {
+   "id": "r09",
+   "concept": "conformed-dimension",
+   "text": "Rule 9: conformed dimensions, managed once and reused, integrate data across processes and enable drill-across.",
+   "src": [
+    "rules:9"
+   ]
+  },
+  {
+   "id": "r10",
+   "concept": "business-requirements-data-realities",
+   "text": "Rule 10: continuously balance business requirements against source-data realities.",
+   "src": [
+    "rules:10"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Record your keyboard sample library in its own window.
+D=$(dirname "$(readlink -f "$0")")
+CMD="python3 -I '$D/rec_keys.py'; echo; read -p 'Press Enter to close…'"
+if command -v ptyxis >/dev/null; then ptyxis --new-window -- bash -c "$CMD" >/dev/null 2>&1 &
+elif command -v gnome-terminal >/dev/null; then gnome-terminal -- bash -c "$CMD" &
+else bash -c "$CMD"; fi

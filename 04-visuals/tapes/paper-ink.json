@@ -1,0 +1,13 @@
+{
+  "name": "Paper & Ink",
+  "background": "#FFFDF8", "foreground": "#1E2230",
+  "cursor": "#1E2230", "selection": "#E8DFCC",
+  "black": "#1E2230", "brightBlack": "#5D6272",
+  "red": "#C24E00", "brightRed": "#C24E00",
+  "green": "#007A5A", "brightGreen": "#007A5A",
+  "yellow": "#9E5E00", "brightYellow": "#9E5E00",
+  "blue": "#0072B2", "brightBlue": "#0072B2",
+  "magenta": "#A8457E", "brightMagenta": "#A8457E",
+  "cyan": "#0B7A8F", "brightCyan": "#0B7A8F",
+  "white": "#5D6272", "brightWhite": "#1E2230"
+}

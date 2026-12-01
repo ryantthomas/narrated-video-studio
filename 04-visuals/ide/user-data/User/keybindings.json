@@ -1,0 +1,14 @@
+[
+  {
+    "key": "ctrl+alt+down",
+    "command": "workbench.action.moveEditorToBelowGroup"
+  },
+  {
+    "key": "ctrl+alt+up",
+    "command": "workbench.action.focusAboveGroup"
+  },
+  {
+    "key": "ctrl+alt+w",
+    "command": "workbench.action.closeEditorsInOtherGroups"
+  }
+]

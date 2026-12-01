@@ -1,0 +1,1 @@
+-- Rule 9: never join two fact tables directly

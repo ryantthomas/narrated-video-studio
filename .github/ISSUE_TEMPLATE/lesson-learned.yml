@@ -1,0 +1,39 @@
+name: Lesson learned
+description: Something went wrong (or right) while making a video, so the next person never repeats it
+title: "Lesson: "
+labels: ["lesson-learned"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Rendering, Motion, IDE recording, Audio, Typing, Assembly, Script and data, Shots, Review drafts, Process, Other]
+    validations: {required: true}
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options: ["General (any video project on this pipeline)", "Series-specific (style or content)"]
+    validations: {required: true}
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Concrete symptom; command, shot or file if you have it.
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters / root cause
+    validations: {required: true}
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule going forward
+      description: One sentence someone can follow.
+    validations: {required: true}
+  - type: textarea
+    id: gate
+    attributes:
+      label: How could code enforce it?
+      description: A check that fails loudly beats a note. "Not possible" is a valid answer.
